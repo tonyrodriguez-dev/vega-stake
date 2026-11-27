@@ -1,66 +1,36 @@
-## Foundry
+# Vega Stake
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+A staking app built with Foundry. Users lock a fixed amount of the ERC-20 token **VGA** and earn a reward in **native ETH** for every staking period that passes.
 
-Foundry consists of:
+## Contracts
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+- **`src/VegaToken.sol`**: OpenZeppelin `ERC20` token (`Vega` / `VGA`). `mint(amount_)` is open to anyone because it is a test token.
+- **`src/VegaStaking.sol`**: `Ownable` staking contract.
+  - `fixedStakingAmount`: the only amount a user can deposit, once.
+  - `stakingPeriod`: seconds a user must wait between reward claims.
+  - `rewardPerPeriod`: ETH paid on each claim.
 
-## Documentation
+## How it works
 
-https://book.getfoundry.sh/
+1. **Fund**: the owner sends ETH to the contract (plain transfer, handled by `receive`, owner only). Emits `EtherSent`.
+2. **Deposit**: the user calls `approve(stakingAddress, fixedStakingAmount)` on VGA, then `depositTokens(fixedStakingAmount)`. Any other amount reverts with `"Incorrect Amount"`; a second deposit reverts with `"User already deposited"`.
+3. **Claim**: once `stakingPeriod` has passed since the deposit (or the last claim), `claimRewards()` sends `rewardPerPeriod` ETH and restarts the timer. Reverts with `"Not staking"`, `"Need to wait"` or `"Transfer failed"` (contract without enough ETH).
+4. **Withdraw**: `withdrawTokens()` returns the whole deposit (checks-effects-interactions: the balance is cleared before the transfer).
 
-## Usage
+The owner can change the period with `changeStakingPeriod(newStakingPeriod_)`, which emits `ChangeStakingPeriod`.
 
-### Build
+## Commands
 
-```shell
-$ forge build
+```bash
+forge build
+forge test
+forge coverage --report summary
 ```
 
-### Test
+## Results
 
-```shell
-$ forge test
-```
+- **23 tests** passing (`test/VegaTokenTest.t.sol`, `test/VegaStakingTest.t.sol`, `test/VegaStakingGapsTest.t.sol`).
+- **100 %** coverage of lines, statements, branches and functions in `src/`.
+- **12 / 12** manual mutations killed.
 
-### Format
-
-```shell
-$ forge fmt
-```
-
-### Gas Snapshots
-
-```shell
-$ forge snapshot
-```
-
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+Each test and the mutation table are explained in [`docs/TESTS.md`](docs/TESTS.md).
