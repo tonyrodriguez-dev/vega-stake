@@ -27,23 +27,6 @@ contract VegaStakingTest is Test {
         vegaStaking = new VegaStaking(address(vegaToken), owner_, stakingPeriod_, fixedStakingAmount_, rewardPerPeriod_);
     }
 
-    // Helper used by the tests below: randomUser mints, approves and deposits the fixed amount.
-    function _deposit() internal {
-        uint256 tokenAmount = vegaStaking.fixedStakingAmount();
-        vegaToken.mint(tokenAmount);
-
-        uint256 userBalanceBefore = vegaStaking.userBalance(randomUser);
-        uint256 elapsedPeriodBefore = vegaStaking.elapsedPeriod(randomUser);
-        vegaToken.approve(address(vegaStaking), tokenAmount);
-        vegaStaking.depositTokens(tokenAmount);
-        uint256 userBalanceAfter = vegaStaking.userBalance(randomUser);
-        uint256 elapsedPeriodAfter = vegaStaking.elapsedPeriod(randomUser);
-
-        assert(userBalanceAfter - userBalanceBefore == tokenAmount);
-        assert(elapsedPeriodBefore == 0);
-        assert(elapsedPeriodAfter == block.timestamp);
-    }
-
     // Deployment and permissions
 
     function testVegaTokenCorrectlyDeployed() external view {
@@ -104,15 +87,40 @@ contract VegaStakingTest is Test {
 
     function testDepositTokensCorrectly() external {
         vm.startPrank(randomUser);
-        _deposit();
+
+        uint256 tokenAmount = vegaStaking.fixedStakingAmount();
+        vegaToken.mint(tokenAmount);
+
+        uint256 userBalanceBefore = vegaStaking.userBalance(randomUser);
+        uint256 elapsedPeriodBefore = vegaStaking.elapsedPeriod(randomUser);
+        vegaToken.approve(address(vegaStaking), tokenAmount);
+        vegaStaking.depositTokens(tokenAmount);
+        uint256 userBalanceAfter = vegaStaking.userBalance(randomUser);
+        uint256 elapsedPeriodAfter = vegaStaking.elapsedPeriod(randomUser);
+
+        assert(userBalanceAfter - userBalanceBefore == tokenAmount);
+        assert(elapsedPeriodBefore == 0);
+        assert(elapsedPeriodAfter == block.timestamp);
         vm.stopPrank();
     }
 
     function testUserCanNotDepositMoreThanOnce() external {
         vm.startPrank(randomUser);
-        _deposit();
 
         uint256 tokenAmount = vegaStaking.fixedStakingAmount();
+        vegaToken.mint(tokenAmount);
+
+        uint256 userBalanceBefore = vegaStaking.userBalance(randomUser);
+        uint256 elapsedPeriodBefore = vegaStaking.elapsedPeriod(randomUser);
+        vegaToken.approve(address(vegaStaking), tokenAmount);
+        vegaStaking.depositTokens(tokenAmount);
+        uint256 userBalanceAfter = vegaStaking.userBalance(randomUser);
+        uint256 elapsedPeriodAfter = vegaStaking.elapsedPeriod(randomUser);
+
+        assert(userBalanceAfter - userBalanceBefore == tokenAmount);
+        assert(elapsedPeriodBefore == 0);
+        assert(elapsedPeriodAfter == block.timestamp);
+
         vegaToken.mint(tokenAmount);
         vegaToken.approve(address(vegaStaking), tokenAmount);
         vm.expectRevert("User already deposited");
@@ -138,7 +146,20 @@ contract VegaStakingTest is Test {
 
     function testWithdrawTokensCorrectly() external {
         vm.startPrank(randomUser);
-        _deposit();
+
+        uint256 tokenAmount = vegaStaking.fixedStakingAmount();
+        vegaToken.mint(tokenAmount);
+
+        uint256 userBalanceBefore = vegaStaking.userBalance(randomUser);
+        uint256 elapsedPeriodBefore = vegaStaking.elapsedPeriod(randomUser);
+        vegaToken.approve(address(vegaStaking), tokenAmount);
+        vegaStaking.depositTokens(tokenAmount);
+        uint256 userBalanceAfter = vegaStaking.userBalance(randomUser);
+        uint256 elapsedPeriodAfter = vegaStaking.elapsedPeriod(randomUser);
+
+        assert(userBalanceAfter - userBalanceBefore == tokenAmount);
+        assert(elapsedPeriodBefore == 0);
+        assert(elapsedPeriodAfter == block.timestamp);
 
         uint256 tokenBalanceBefore = vegaToken.balanceOf(randomUser);
         uint256 userBalanceInMapping = vegaStaking.userBalance(randomUser);
@@ -163,7 +184,20 @@ contract VegaStakingTest is Test {
 
     function testCanNotClaimIfNotElapsedTime() external {
         vm.startPrank(randomUser);
-        _deposit();
+
+        uint256 tokenAmount = vegaStaking.fixedStakingAmount();
+        vegaToken.mint(tokenAmount);
+
+        uint256 userBalanceBefore = vegaStaking.userBalance(randomUser);
+        uint256 elapsedPeriodBefore = vegaStaking.elapsedPeriod(randomUser);
+        vegaToken.approve(address(vegaStaking), tokenAmount);
+        vegaStaking.depositTokens(tokenAmount);
+        uint256 userBalanceAfter = vegaStaking.userBalance(randomUser);
+        uint256 elapsedPeriodAfter = vegaStaking.elapsedPeriod(randomUser);
+
+        assert(userBalanceAfter - userBalanceBefore == tokenAmount);
+        assert(elapsedPeriodBefore == 0);
+        assert(elapsedPeriodAfter == block.timestamp);
 
         vm.expectRevert("Need to wait");
         vegaStaking.claimRewards();
@@ -173,7 +207,20 @@ contract VegaStakingTest is Test {
 
     function testShouldRevertIfNotEther() external {
         vm.startPrank(randomUser);
-        _deposit();
+
+        uint256 tokenAmount = vegaStaking.fixedStakingAmount();
+        vegaToken.mint(tokenAmount);
+
+        uint256 userBalanceBefore = vegaStaking.userBalance(randomUser);
+        uint256 elapsedPeriodBefore = vegaStaking.elapsedPeriod(randomUser);
+        vegaToken.approve(address(vegaStaking), tokenAmount);
+        vegaStaking.depositTokens(tokenAmount);
+        uint256 userBalanceAfter = vegaStaking.userBalance(randomUser);
+        uint256 elapsedPeriodAfter = vegaStaking.elapsedPeriod(randomUser);
+
+        assert(userBalanceAfter - userBalanceBefore == tokenAmount);
+        assert(elapsedPeriodBefore == 0);
+        assert(elapsedPeriodAfter == block.timestamp);
 
         vm.warp(block.timestamp + stakingPeriod_);
         vm.expectRevert("Transfer failed");
@@ -184,7 +231,20 @@ contract VegaStakingTest is Test {
 
     function testCanClaimRewardsCorrectly() external {
         vm.startPrank(randomUser);
-        _deposit();
+
+        uint256 tokenAmount = vegaStaking.fixedStakingAmount();
+        vegaToken.mint(tokenAmount);
+
+        uint256 userBalanceBefore = vegaStaking.userBalance(randomUser);
+        uint256 elapsedPeriodBefore = vegaStaking.elapsedPeriod(randomUser);
+        vegaToken.approve(address(vegaStaking), tokenAmount);
+        vegaStaking.depositTokens(tokenAmount);
+        uint256 userBalanceAfter = vegaStaking.userBalance(randomUser);
+        uint256 elapsedPeriodAfter = vegaStaking.elapsedPeriod(randomUser);
+
+        assert(userBalanceAfter - userBalanceBefore == tokenAmount);
+        assert(elapsedPeriodBefore == 0);
+        assert(elapsedPeriodAfter == block.timestamp);
         vm.stopPrank();
 
         vm.startPrank(owner_);
